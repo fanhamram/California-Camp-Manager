@@ -31,8 +31,23 @@ their lifespan by **precious seconds**.
 and is **your boss**.
 
 - **If you anger him, he empowers the Kan'adians.** [CONFIRMED]
-- He has an **Evil version** and a **Good version** (two reference images in the original
-  Google Doc).
+- He has an **Evil version** and a **Good version**.
+
+### Look [CONFIRMED: reference art in `art/reference/`]
+
+| | Good Garry (`garry-newitch-good.webp`) | Evil Garry (`garry-newitch-evil.webp`) |
+|---|---|---|
+| Build | Heavyset, round face, double chin | Same |
+| Hair | Grey, slicked back | Same |
+| Crown | Gold crown with blue sapphires | Same crown |
+| Outfit | Dark navy suit, white shirt, navy tie | Purple imperial robe with gold embroidered trim and a gold brooch |
+| Face | Calm, slight smile, official-portrait pose | Black eyepatch over his right eye, **glowing red** left eye, red stitched scars across his face, stern scowl |
+| Setting | Official portrait: US and California flags behind him | The camp at night: watchtowers, barbed wire, wooden barracks, floodlights, storm clouds |
+
+**Pixel-sprite notes** [PROPOSED]: keep the silhouette identical between versions (big round
+body, grey hair, gold crown with blue pixels) so players recognize him instantly. Swap only:
+navy suit → purple robe with gold trim, add the eyepatch, a single bright-red eye pixel, and
+red scar lines. The red eye can pulse (a scale change, which fits the rotation/stretch rule).
 
 ### Proposed mechanics [PROPOSED]
 
@@ -71,6 +86,9 @@ and is **your boss**.
   - Attacking: a quick lean (rotation).
   - Dying: rotate to lying flat, then fade.
 - Buildings and effects (smoke, explosions) can be simple too. [PROPOSED]
+- **Camp look** [PROPOSED, taken from the Evil Garry backdrop]: wooden barracks, watchtowers
+  with floodlights, barbed-wire fences, muddy ground, grey storm sky. The camp could get
+  darker and stormier as Garry's approval drops.
 
 ## 4. Weapons [CONFIRMED list, PROPOSED stats]
 
@@ -159,3 +177,5 @@ every 5 waves. Never call them moose.
 - **2026-12-05:** Doc created from the original Google Doc plus creator clarifications:
   satire tone; "Blick" means a gun/pistol; Garry Newitch is the camp system's leader and
   your boss, and angering him empowers the Kan'adians.
+- **2026-12-05:** Added Good and Evil Garry reference art (`art/reference/`) and a description
+  of his look.
