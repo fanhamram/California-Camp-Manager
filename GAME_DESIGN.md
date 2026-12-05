@@ -88,6 +88,10 @@ red scar lines. The red eye can pulse (a scale change, which fits the rotation/s
 - **Camp look** [PROPOSED, taken from the Evil Garry backdrop]: wooden barracks, watchtowers
   with floodlights, barbed-wire fences, muddy ground, grey storm sky. The camp could get
   darker and stormier as Garry's approval drops.
+- **Test dissident sprites** [PROPOSED]: four 30×50 px options in `art/sprites/dissident-test/`
+  (classic orange jumpsuit, striped convict, meat shield with pot helmet and trash-lid shield,
+  fresh arrest with protest sign). Open `preview.html` there to see them walk, attack and die.
+  None is chosen yet.
 
 ## 4. Weapons [CONFIRMED list, PROPOSED stats]
 
@@ -230,3 +234,5 @@ every 5 waves. Never call them moose.
   request.
 - **2026-12-05:** Added 100 first and 100 last names in an original "weird sci-fi extra"
   style to `data/prisoner-names.json` (after merging all branches: 841 first, 748 last). Name pools remain [PROPOSED].
+- **2026-12-05:** Added four test dissident sprite options (30×50 px pixel art, with skin/hair
+  palette swaps) in `art/sprites/dissident-test/`. [PROPOSED], awaiting the creator's pick.
