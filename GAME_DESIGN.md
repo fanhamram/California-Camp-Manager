@@ -154,6 +154,18 @@ Implications [PROPOSED]:
 - Buildings can be upgraded (levels 1–3).
 - Kan'adian kills pay a bounty, and clearing a wave pays a bonus.
 
+## 5c. Map and Camera [CONFIRMED]
+
+- The camp management camera looks like **WorldBox**: a top-down god's-eye view of a pixel
+  world you can pan and zoom.
+- **The Kan'adians come from the top (north) of the map.**
+- You **train your inmates and send them up north** to meet them.
+
+Prototype layout [PROPOSED, implemented in `public/sim.js`]: a 100×100 tile map with the camp
+in the south behind an east–west wall with a gate. Kan'adians spawn along the north edge.
+Inmates sent north hold a rally line just beyond the wall. Training happens at a Training
+Yard (3 levels: +10 HP and +30% damage each). See `docs/SIM_API.md`.
+
 ## 6. Core Loop [PROPOSED]
 
 1. **Build phase** (timer): place and upgrade buildings, craft weapons, obey Garry's edicts.
@@ -230,3 +242,6 @@ every 5 waves. Never call them moose.
   request.
 - **2026-12-05:** Added 100 first and 100 last names in an original "weird sci-fi extra"
   style to `data/prisoner-names.json` (after merging all branches: 841 first, 748 last). Name pools remain [PROPOSED].
+- **2026-12-05:** Camp management prototype logic (`public/sim.js`, no graphics; the other
+  assistant is building the renderer). Includes the WorldBox-style map, Kan'adians from the north,
+  training, sending inmates north, edicts and approval, and headless tests (`npm test`).
