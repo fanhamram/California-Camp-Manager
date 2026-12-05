@@ -1,307 +1,242 @@
-"""Generate the test dissident sprites (30 wide x 50 tall, pixel art).
+"""Generate the test dissident sprites, version 2 (20 wide x 36 tall, pixel art).
 
 Run:  python3 art/sprites/dissident-test/make_dissident_sprites.py
-Writes one native-size PNG per option, plus an 8x preview sheet, next to this script.
+Writes one native-size PNG per option, skin variants, and an 8x preview sheet.
 
-Each sprite is built from simple shapes on a grid of palette keys, then an automatic
-1-pixel dark outline and a 1-pixel right-side shadow are added. Because pixels store
-palette *keys*, skin and hair can be swapped per prisoner (hundreds of prisoners can
-look different from one sprite).
-
-The feet sit on the bottom row, centred, so the game can rotate/stretch the sprite
-around its feet (the only animations allowed by GAME_DESIGN.md section 3).
+How it works
+- BODY is a hand-drawn template. Each character is a palette *key*, not a colour.
+  Materials have a ramp of 4 tones (highlight / base / shadow / deep), lit from the
+  upper left.
+- Each option recolours the clothing keys and paints its own details on top.
+- A "selective outline" is added last: every empty pixel touching the sprite gets a
+  darkened copy of the colour it touches (softer and more realistic than pure black).
+- Feet are centred on the bottom so the game can rotate/stretch around them
+  (GAME_DESIGN.md section 3: rotation and stretch are the only animations).
 """
 from pathlib import Path
 from PIL import Image
 
-W, H = 30, 50
 OUT = Path(__file__).resolve().parent
 
-PALETTE = {
-    "K": (42, 31, 46),      # outline
-    "S": (232, 180, 138),   # skin
-    "s": (192, 133, 96),    # skin shadow
-    "b": (150, 110, 85),    # stubble
-    "H": (70, 52, 40),      # hair
-    "h": (110, 84, 62),     # hair highlight
-    "O": (236, 118, 40),    # jumpsuit orange
-    "o": (184, 80, 26),     # jumpsuit shadow
-    "W": (240, 236, 226),   # white
-    "w": (190, 186, 180),   # white shadow
-    "D": (58, 54, 62),      # shoes / dark cloth
-    "d": (90, 86, 96),      # dark highlight
-    "G": (150, 156, 166),   # metal grey
-    "g": (104, 110, 122),   # metal shadow
-    "L": (210, 216, 224),   # metal shine
-    "C": (176, 132, 84),    # cardboard
-    "c": (138, 98, 60),     # cardboard shadow
-    "T": (58, 140, 140),    # hoodie teal
-    "t": (36, 98, 102),     # hoodie shadow
-    "J": (70, 96, 160),     # jeans
-    "j": (48, 66, 118),     # jeans shadow
-    "R": (204, 40, 40),     # red
-    "B": (150, 210, 240),   # sweat drop
-    "Y": (130, 92, 50),     # wood stick
-}
-SHADE = {"S": "s", "O": "o", "W": "w", "G": "g", "C": "c", "T": "t", "J": "j", "H": "H"}
+# Key legend (body template):
+#   skin   1 highlight, S base, s shadow, 2 deep;  u stubble;  m mouth;  e eye;  b brow
+#   hair   h highlight, H base, k deep
+#   top    P highlight, O base, o shadow, q deep    (shirt / jumpsuit / hoodie)
+#   pants  A highlight, N base, n shadow, Q deep
+#   under  W white, w white shadow                  (undershirt V-neck)
+#   shoes  d highlight, D base, x deep
+BODY = [
+    "....................",  # 0
+    "........hHHk........",  # 1  hair
+    ".......hHHHHk.......",  # 2
+    ".......HbSSbk.......",  # 3  brows
+    "......SSeSSes2......",  # 4  eyes, ears
+    "......sS1SsSs2......",  # 5  cheek light, nose shadow
+    ".......summu2.......",  # 6  mouth
+    "........suu2........",  # 7  jaw
+    "......POs22soq......",  # 8  collar, neck in chin shadow
+    "....OPPOWWWwOooq....",  # 9  shoulders, V-neck
+    "....POqPOWwOoqoq....",  # 10
+    "....POqPOoOOoqoq....",  # 11
+    "....POqPOoOOoqoq....",  # 12
+    "....POqOOoOOoqoq....",  # 13
+    "....POqOOoOooqoq....",  # 14
+    "....POqPOoOOoqoq....",  # 15
+    "....POqOOoOOoqoq....",  # 16
+    "....oqqOOoOOoqqq....",  # 17 sleeve cuffs
+    "....SsqOOoOOoqs2....",  # 18 hands
+    "....SsoPOoOOoqs2....",  # 19
+    "....s2ANNNNnnQ2.....",  # 20 fingertips
+    "......ANNQQNnQ......",  # 21 crotch
+    "......ANnQNNnQ......",  # 22
+    "......ANnQNNnQ......",  # 23
+    "......ANnQNnnQ......",  # 24
+    "......AANQNNnQ......",  # 25 knee
+    "......ANnQNnnQ......",  # 26
+    "......ANnQNnnQ......",  # 27
+    "......ANnQNNnQ......",  # 28
+    "......ANnQNnnQ......",  # 29
+    "......AAnQANnQ......",  # 30 hem
+    "......nQQQnQQQ......",  # 31
+    "......dDDxdDDx......",  # 32 shoes
+    ".....dDDDxdDDDx.....",  # 33
+    ".....xxxxxxxxxx.....",  # 34 soles
+    "....................",  # 35
+]
+W, H = len(BODY[0]), len(BODY)
+assert all(len(r) == W for r in BODY)
 
-# Skin / hair swaps so a crowd of prisoners does not look cloned.
-VARIANTS = {
-    "light":  {"S": (240, 196, 160), "s": (204, 150, 116), "b": (170, 130, 104), "H": (150, 98, 50)},
-    "tan":    {},
-    "brown":  {"S": (172, 112, 72),  "s": (130, 80, 50),   "b": (100, 64, 44),   "H": (34, 26, 24)},
-    "dark":   {"S": (110, 70, 46),   "s": (80, 50, 34),    "b": (60, 40, 30),    "H": (24, 18, 18)},
+BASE = {
+    "1": (244, 204, 166), "S": (222, 166, 124), "s": (182, 122, 88), "2": (128, 80, 58),
+    "u": (176, 136, 112), "m": (140, 70, 60), "e": (40, 28, 30), "b": (70, 50, 40),
+    "h": (110, 86, 66), "H": (72, 54, 42), "k": (44, 32, 26),
+    "W": (240, 236, 226), "w": (186, 180, 170),
+    "d": (92, 88, 100), "D": (60, 56, 66), "x": (34, 32, 40),
+    # extras used by options
+    "L": (222, 228, 236), "G": (158, 164, 176), "g": (112, 118, 132), "y": (70, 74, 88),
+    "F": (206, 164, 110), "C": (178, 134, 84), "c": (140, 100, 62), "f": (100, 70, 44),
+    "R": (210, 40, 36), "r": (150, 24, 24), "B": (160, 214, 240), "Y": (150, 108, 62),
+    "Z": (52, 50, 60), "z": (34, 32, 40),
+}
+ORANGE = {"P": (255, 156, 78), "O": (234, 112, 40), "o": (186, 78, 26), "q": (122, 48, 18)}
+STRIPE_WHITE = {"P": (250, 248, 240), "O": (226, 222, 212), "o": (178, 172, 162), "q": (116, 110, 104)}
+TEAL = {"P": (92, 182, 176), "O": (56, 140, 138), "o": (36, 100, 104), "q": (22, 64, 70)}
+JEANS = {"A": (112, 140, 196), "N": (74, 100, 160), "n": (52, 72, 124), "Q": (32, 44, 84)}
+
+
+def pants_like(top):
+    return {"A": top["P"], "N": top["O"], "n": top["o"], "Q": top["q"]}
+
+
+SKINS = {  # palette swaps so hundreds of prisoners do not look cloned
+    "light": {"1": (252, 222, 196), "S": (238, 194, 160), "s": (204, 150, 118), "2": (150, 100, 76),
+              "u": (196, 160, 136), "H": (160, 96, 48), "h": (196, 130, 72), "k": (110, 62, 30), "b": (130, 78, 40)},
+    "tan": {},
+    "brown": {"1": (196, 140, 98), "S": (166, 108, 70), "s": (128, 80, 50), "2": (88, 54, 36),
+              "u": (110, 74, 52), "H": (36, 28, 26), "h": (64, 52, 46), "k": (20, 16, 16), "b": (30, 22, 20)},
+    "dark": {"1": (140, 96, 70), "S": (110, 70, 46), "s": (82, 52, 34), "2": (56, 34, 24),
+             "u": (70, 46, 34), "H": (24, 18, 18), "h": (52, 44, 42), "k": (12, 10, 10), "b": (16, 12, 12)},
 }
 
 
 class Sprite:
-    def __init__(self):
-        self.g = [[None] * W for _ in range(H)]
-
-    def px(self, x, y, c):
-        if 0 <= x < W and 0 <= y < H:
-            self.g[y][x] = c
+    def __init__(self, palette):
+        self.g = [[None if ch == "." else ch for ch in row] for row in BODY]
+        self.pal = {**BASE, **palette}
 
     def get(self, x, y):
         return self.g[y][x] if 0 <= x < W and 0 <= y < H else None
 
-    def rect(self, x0, y0, x1, y1, c):
-        for y in range(y0, y1 + 1):
-            for x in range(x0, x1 + 1):
-                self.px(x, y, c)
+    def px(self, x, y, k):
+        if 0 <= x < W and 0 <= y < H:
+            self.g[y][x] = k
 
-    def ellipse(self, cx, cy, rx, ry, c, only=None):
-        for y in range(H):
-            for x in range(W):
-                if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0:
-                    if only is None or self.g[y][x] in only:
-                        self.px(x, y, c)
-
-    def pixels(self, pts, c):
-        for x, y in pts:
-            self.px(x, y, c)
-
-    def art(self, x0, y0, rows, key):
-        """Stamp a small ASCII picture; '#' = key, other chars = palette key, '.' = skip."""
+    def stamp(self, x0, y0, rows):
+        """Paint a small picture; '.' leaves the pixel alone, '_' erases it."""
         for dy, row in enumerate(rows):
             for dx, ch in enumerate(row):
-                if ch == "#":
-                    self.px(x0 + dx, y0 + dy, key)
+                if ch == "_":
+                    self.px(x0 + dx, y0 + dy, None)
                 elif ch != ".":
                     self.px(x0 + dx, y0 + dy, ch)
 
-    def finish(self, shade=True):
-        # 1) outline: every empty pixel touching a filled pixel (4-neighbours) turns dark.
-        add = []
-        for y in range(H):
+    def recolor(self, mapping, rows=range(H)):
+        for y in rows:
             for x in range(W):
-                if self.g[y][x] is None:
-                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                        n = self.get(x + dx, y + dy)
-                        if n is not None and n != "K":
-                            add.append((x, y))
-                            break
-        for x, y in add:
-            self.g[y][x] = "K"
-        # 2) right-rim shadow: light comes from the upper left.
-        if shade:
-            for y in range(H):
-                for x in range(W):
-                    c = self.g[y][x]
-                    if c in SHADE and self.get(x + 1, y) == "K":
-                        self.g[y][x] = SHADE[c]
-        return self
+                if self.g[y][x] in mapping:
+                    self.g[y][x] = mapping[self.g[y][x]]
 
     def image(self, overrides=None):
-        pal = {**PALETTE, **(overrides or {})}
+        pal = {**self.pal, **(overrides or {})}
         img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         for y in range(H):
             for x in range(W):
-                c = self.g[y][x]
-                if c is not None:
-                    img.putpixel((x, y), pal[c] + (255,))
-        return img
-
-
-# ---------------------------------------------------------------- shared body parts
-CX = 14.5  # horizontal centre (between columns 14 and 15)
-
-
-def head(s, hair="H", buzz=False):
-    s.ellipse(CX, 12.5, 8, 8.5, "S")                 # big stylised head, rows 4-21
-    s.pixels([(6, 12), (6, 13), (6, 14), (23, 12), (23, 13), (23, 14)], "S")  # ears
-    s.pixels([(6, 14), (23, 14)], "s")
-    for y in range(H):                                # hairline
-        for x in range(W):
-            if s.get(x, y) == "S" and (y < 8 or (y < 11 and (x <= 8 or x >= 21))):
-                s.px(x, y, hair)
-    if buzz:                                          # buzz cut: skin shows through
-        for y in range(4, 11):
+                k = self.g[y][x]
+                if k is not None:
+                    img.putpixel((x, y), pal[k] + (255,))
+        # selective outline: darkened colour of the touching pixel (below, left, right, above)
+        src = img.copy()
+        for y in range(H):
             for x in range(W):
-                if s.get(x, y) == hair and (x + y) % 3 == 0:
-                    s.px(x, y, "h")
-    s.rect(12, 21, 17, 22, "s")                       # neck, in the chin's shadow
-
-
-def stubble(s):
-    for x, y in [(10, 18), (12, 19), (14, 20), (16, 20), (18, 19), (19, 18), (11, 19),
-                 (13, 20), (15, 19), (17, 19), (9, 17), (20, 17)]:
-        if s.get(x, y) == "S":
-            s.px(x, y, "b")
-
-
-def body(s, top="O", legs="O", shoes="D", sleeve_end=33):
-    s.rect(11, 23, 18, 23, top)                       # shoulders
-    s.rect(10, 24, 19, 38, top)                       # torso
-    s.rect(7, 24, 8, 24, top)                         # left arm (viewer's left)
-    s.rect(6, 25, 8, sleeve_end, top)
-    s.rect(21, 24, 22, 24, top)                       # right arm
-    s.rect(21, 25, 23, sleeve_end, top)
-    s.rect(6, sleeve_end + 1, 8, sleeve_end + 3, "S")    # hands
-    s.rect(21, sleeve_end + 1, 23, sleeve_end + 3, "S")
-    s.rect(10, 39, 19, 40, legs)                      # hips
-    s.rect(10, 41, 13, 45, legs)                      # legs
-    s.rect(16, 41, 19, 45, legs)
-    s.rect(9, 46, 13, 48, shoes)                      # shoes
-    s.rect(16, 46, 20, 48, shoes)
-    s.pixels([(10, 46), (17, 46)], "d")              # toe shine
-
-
-def worried_face(s):
-    s.pixels([(10, 11), (11, 11), (12, 10)], "K")    # brows, inner ends raised
-    s.pixels([(17, 10), (18, 11), (19, 11)], "K")
-    s.rect(11, 13, 11, 14, "K")                       # eyes
-    s.rect(18, 13, 18, 14, "K")
-    s.px(15, 16, "s")                                 # nose
-    s.pixels([(13, 19), (14, 18), (15, 18), (16, 19)], "K")  # frown
+                if src.getpixel((x, y))[3]:
+                    continue
+                for dx, dy in ((0, 1), (-1, 0), (1, 0), (0, -1)):
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < W and 0 <= ny < H and src.getpixel((nx, ny))[3]:
+                        r, g, b, _ = src.getpixel((nx, ny))
+                        img.putpixel((x, y), (int(r * .35) + 10, int(g * .3) + 8, int(b * .35) + 14, 255))
+                        break
+        return img
 
 
 # ---------------------------------------------------------------- the options
 def option_a():
-    """A. Classic inmate: orange jumpsuit, buzz cut, number patch, nervous sweat."""
-    s = Sprite()
-    head(s, buzz=True)
-    stubble(s)
-    worried_face(s)
-    s.pixels([(21, 9), (21, 10), (22, 10)], "B")     # sweat drop
-    body(s)
-    s.rect(13, 23, 16, 23, "W")                       # undershirt V-neck
-    s.rect(14, 24, 15, 24, "W")
-    s.pixels([(11, 23), (12, 24), (18, 23), (17, 24)], "o")  # collar
-    for y in range(26, 39):                           # zip line
-        s.px(14, y, "o")
-    s.rect(16, 27, 19, 30, "W")                       # inmate ID tag with barcode
-    s.pixels([(16, 28), (16, 29), (18, 28), (18, 29), (19, 28), (19, 29)], "K")
-    s.rect(10, 44, 13, 45, "o")                       # rolled cuffs
-    s.rect(16, 44, 19, 45, "o")
-    s.rect(6, 33, 8, 33, "o")                         # sleeve cuffs
-    s.rect(21, 33, 23, 33, "o")
-    return s.finish()
+    """A. Classic inmate: orange jumpsuit, buzz cut, ID tag, nervous sweat."""
+    s = Sprite({**ORANGE, **pants_like(ORANGE)})
+    s.stamp(7, 1, [".hkhk.",          # buzz cut: stippled, scalp showing
+                   "hkHkHk"])
+    s.stamp(11, 11, ["Ww",            # inmate ID tag
+                     "ey"])
+    s.px(13, 3, "B")                  # sweat drop
+    s.stamp(6, 31, ["PPoq", ])        # rolled cuffs, lit edge
+    s.stamp(10, 31, ["Ooqq"])
+    return s
 
 
 def option_b():
-    """B. Old-timey striped convict: striped cap, shifty eyes, ball and chain."""
-    s = Sprite()
-    head(s)
-    stubble(s)
-    s.ellipse(CX, 7.5, 8.2, 4.5, "W", only={"S", "H", None})   # cap crown
-    s.rect(6, 8, 23, 9, "D")                          # cap band
-    for y in range(3, 8):                             # cap stripes
-        for x in range(W):
-            if s.get(x, y) == "W" and y % 2 == 0:
-                s.px(x, y, "D")
-    s.pixels([(10, 11), (11, 11), (12, 11)], "K")    # flat, unimpressed brows
-    s.pixels([(17, 11), (18, 11), (19, 11)], "K")
-    s.rect(10, 13, 12, 14, "W")                       # eyes looking sideways
-    s.rect(17, 13, 19, 14, "W")
-    s.rect(10, 13, 10, 14, "K")
-    s.rect(17, 13, 17, 14, "K")
-    s.px(15, 16, "s")
-    s.pixels([(13, 18), (14, 18), (15, 18), (16, 17)], "K")    # smirk
-    s.px(20, 15, "K")                                 # teardrop tattoo
-    body(s, top="W", legs="W")
-    for y in range(23, 46):                           # horizontal stripes
-        for x in range(W):
-            if s.get(x, y) == "W" and y % 3 == 0:
-                s.px(x, y, "D")
-    s.rect(10, 38, 19, 38, "D")                       # belt
-    s.ellipse(25.5, 45.5, 3.2, 3.2, "D")              # iron ball
-    s.pixels([(24, 44), (25, 43)], "d")
-    s.pixels([(21, 45), (22, 44)], "G")               # chain
-    return s.finish()
+    """B. Old-timey striped convict: pillbox cap, smirk, ball and chain."""
+    s = Sprite({**STRIPE_WHITE, **pants_like(STRIPE_WHITE)})
+    for y in range(9, 32):            # horizontal stripes on every other row
+        if y % 2:
+            s.recolor({"P": "Z", "O": "Z", "o": "z", "A": "Z", "N": "Z", "n": "z"}, rows=[y])
+    s.stamp(7, 0, [".LWWw.",          # striped cap
+                   "ZZZZzz",
+                   "LWWWwy"])
+    s.stamp(7, 5, [".u..u"])          # heavier stubble
+    s.stamp(8, 6, ["uumm"])           # smirk pulled to one side
+    s.stamp(14, 31, ["...gy.",        # ball and chain
+                     "LggLgy",
+                     "..ggyy",
+                     "...yy."])
+    return s
 
 
 def option_c():
     """C. Front-line meat shield: pot helmet, trash-can-lid shield, cardboard armour."""
-    s = Sprite()
-    head(s)
-    s.ellipse(CX, 8.5, 9, 6.5, "G", only={"S", "H", None})     # cooking-pot helmet
-    for y in range(9, 21):                            # helmet only covers the top
-        for x in range(W):
-            if s.get(x, y) == "G":
-                s.px(x, y, "S")
-    s.rect(5, 9, 24, 9, "g")                          # pot rim
-    s.rect(25, 6, 28, 7, "D")                         # pot handle
-    s.pixels([(10, 4), (11, 3), (9, 5)], "L")         # shine
-    s.rect(10, 12, 12, 14, "W")                       # terrified wide eyes
-    s.rect(17, 12, 19, 14, "W")
-    s.px(11, 13, "K")
-    s.px(18, 13, "K")
-    s.px(15, 16, "s")
-    s.rect(13, 18, 16, 19, "K")                       # open mouth (screaming)
-    s.pixels([(14, 18), (15, 18)], "R")
-    s.pixels([(21, 11), (21, 12), (22, 12)], "B")    # sweat
-    s.pixels([(7, 11), (7, 12), (8, 12)], "B")
-    body(s)
-    s.rect(11, 25, 18, 35, "C")                       # cardboard chest plate
-    for x in (12, 14, 16):                            # corrugation
-        s.rect(x, 27, x, 35, "c")
-    s.rect(11, 25, 18, 26, "w")                       # duct tape strap
-    s.rect(11, 25, 18, 25, "L")
-    s.ellipse(5.5, 31, 5.2, 5.6, "G")                 # trash-can-lid shield
-    s.ellipse(5.5, 31, 3.0, 3.2, "g", only={"G"})     # inner ridge
-    s.ellipse(5.5, 31, 2.0, 2.2, "G", only={"g"})
-    s.rect(5, 30, 6, 31, "D")                         # handle knob
-    s.pixels([(2, 28), (3, 27), (4, 26)], "L")
-    return s.finish()
+    s = Sprite({**ORANGE, **pants_like(ORANGE)})
+    s.stamp(6, 0, ["_LGGGg__",        # cooking-pot helmet with handle
+                   "_LGGGgg.yx",
+                   ".GGGggy.",
+                   "gGgggyyy"])
+    s.stamp(8, 4, ["W..W"])           # wide, terrified eyes
+    s.stamp(9, 6, ["ee"])             # screaming mouth
+    s.stamp(9, 7, ["mm"])
+    s.px(6, 3, "B")                   # sweat
+    s.px(13, 3, "B")
+    s.stamp(7, 10, ["LGGGGg",         # duct tape strap
+                    "FCcCcf",         # corrugated cardboard plate
+                    "FCcCcf",
+                    "FCcCcf",
+                    "FCcCcf",
+                    "LGGGgy"])
+    s.stamp(1, 10, ["..LGGg.",        # trash-can-lid shield on the left arm
+                    ".LGGGgg",
+                    "LGGyyGg",
+                    "GGyxxgg",
+                    "GGGyygy",
+                    "gGGggyy",
+                    ".gggyy.",
+                    "..yyy.."])
+    return s
 
 
 def option_d():
-    """D. Fresh arrest: hoodie, glasses, messy hair, still holding a protest sign."""
-    s = Sprite()
-    head(s)
-    s.pixels([(9, 4), (12, 3), (13, 2), (16, 3), (18, 3), (19, 4), (11, 4), (14, 3)], "H")  # messy tufts
-    s.pixels([(12, 5), (16, 5)], "h")
-    s.pixels([(10, 11), (11, 11), (12, 11)], "K")
-    s.pixels([(17, 11), (18, 11), (19, 11)], "K")
-    for gx in (9, 16):                                 # big square glasses
-        s.rect(gx, 12, gx + 4, 15, "K")
-        s.rect(gx + 1, 13, gx + 3, 14, "B")
-        s.px(gx + 2, 13, "K")                          # pupil
-        s.px(gx + 1, 13, "W")                          # lens glint
-    s.px(14, 13, "K")                                  # bridge
-    s.px(15, 13, "K")
-    s.px(15, 16, "s")
-    s.pixels([(13, 18), (14, 18), (15, 18), (16, 18)], "K")    # determined line mouth
-    body(s, top="T", legs="J", shoes="W")
-    s.rect(11, 22, 18, 23, "t")                       # bunched hood behind neck
-    s.pixels([(13, 24), (13, 25), (13, 26), (16, 24), (16, 25), (16, 26)], "W")  # drawstrings
-    s.rect(12, 33, 17, 36, "t")                       # front pocket
-    s.rect(12, 33, 17, 33, "T")
-    s.rect(9, 48, 13, 48, "w")                        # sneaker soles
-    s.rect(16, 48, 20, 48, "w")
-    s.rect(24, 9, 24, 39, "Y")                        # sign stick
-    s.rect(22, 33, 25, 35, "S")                       # hand gripping the stick
-    s.rect(20, 0, 29, 8, "K")                         # sign (has its own border)
-    s.rect(21, 1, 28, 7, "W")
-    s.art(21, 2, ["#..#.###",
-                  "##.#.#.#",
-                  "#.##.#.#",
-                  "#..#.#.#",
-                  "#..#.###"], "R")
-    s.finish()
-    for y in range(1, 8):                              # undo shading on the sign face
-        s.px(28, y, s.get(28, y) if s.get(28, y) != "w" else "W")
+    """D. Fresh arrest: hoodie, jeans, glasses, messy hair, protest sign."""
+    s = Sprite({**TEAL, **JEANS})
+    s.stamp(7, 0, ["h.H.k",           # messy hair tufts
+                   "hHHhHk",
+                   "hHhHHk"])
+    s.stamp(7, 4, ["eBeeBe"])         # glasses: frames with two glinting lenses
+    s.stamp(9, 6, ["mm"])             # flat, determined mouth
+    s.stamp(6, 8, ["PO", ])           # hood bunched at the neck
+    s.stamp(8, 9, ["oqqo"])           # hood opening
+    s.stamp(8, 10, ["W..W"])          # drawstrings
+    s.stamp(8, 11, ["w..w"])
+    s.stamp(8, 15, ["qqqq",           # kangaroo pocket
+                    "oooq",
+                    "oooq"])
+    s.recolor({"d": "L", "D": "W", "x": "G"}, rows=range(32, 34))   # white sneakers
+    s.recolor({"x": "g"}, rows=[34])
+    for y in range(7, 23):            # sign stick
+        s.px(16, y, "Y")
+    s.stamp(14, 18, ["SsS", "s2s"])   # right hand gripping the stick
+    s.stamp(13, 0, ["fffffff",        # sign with a red "do not enter" symbol
+                    "fWRRRWf",
+                    "fRRRRrf",
+                    "fRWWWrf",
+                    "fRRRrrf",
+                    "fwrrrwf",
+                    "fffffff"])
     return s
 
 
@@ -317,36 +252,47 @@ def main():
     sprites = {name: fn() for name, fn in OPTIONS.items()}
     for name, s in sprites.items():
         s.image().save(OUT / f"dissident-{name}.png")
-    # A-option skin/hair variants
-    for v, pal in VARIANTS.items():
+    for v, pal in SKINS.items():
         sprites["a-classic-inmate"].image(pal).save(OUT / f"dissident-a-variant-{v}.png")
 
-    # Preview sheet: the 4 options at 8x, then option A's variants at 4x and the
-    # 4 options at true size (1x) and 2x, on a muddy camp-ground background.
-    Z, pad = 8, 16
-    sheet_w = pad + len(sprites) * (W * Z + pad)
-    sheet_h = pad + H * Z + pad + H * 4 + pad + H * 2 + pad
-    sheet = Image.new("RGBA", (sheet_w, sheet_h), (92, 82, 70, 255))
+    Z, pad = 10, 20
+    top_w = pad + len(sprites) * (W * Z + pad)
+    y2 = pad + H * Z + pad
+    sheet = Image.new("RGBA", (max(top_w, 900), y2 + H * 5 + pad), (92, 82, 70, 255))
     x = pad
     for s in sprites.values():
         sheet.alpha_composite(s.image().resize((W * Z, H * Z), Image.NEAREST), (x, pad))
         x += W * Z + pad
-    y = pad + H * Z + pad
     x = pad
-    for pal in VARIANTS.values():
-        sheet.alpha_composite(sprites["a-classic-inmate"].image(pal).resize((W * 4, H * 4), Image.NEAREST), (x, y))
-        x += W * 4 + pad
+    for pal in SKINS.values():          # option A skin variants at 5x
+        sheet.alpha_composite(sprites["a-classic-inmate"].image(pal).resize((W * 5, H * 5), Image.NEAREST), (x, y2))
+        x += W * 5 + pad
     x += pad * 2
-    for s in sprites.values():
-        sheet.alpha_composite(s.image(), (x, y + H * 4 - H))
-        x += W + 8
+    base = y2 + H * 5
+    for s in sprites.values():          # true size
+        sheet.alpha_composite(s.image(), (x, base - H))
+        x += W + 10
     x += pad
-    for s in sprites.values():
-        sheet.alpha_composite(s.image().resize((W * 2, H * 2), Image.NEAREST), (x, y + H * 4 - H * 2))
-        x += W * 2 + 8
-    sheet = sheet.crop((0, 0, sheet_w, y + H * 4 + pad))
+    for s in sprites.values():          # 2x
+        sheet.alpha_composite(s.image().resize((W * 2, H * 2), Image.NEAREST), (x, base - H * 2))
+        x += W * 2 + 10
     sheet.save(OUT / "preview-sheet.png")
-    print("wrote", len(list(OUT.glob("*.png"))), "PNGs to", OUT)
+    write_preview()
+    print("ok", W, "x", H)
+
+
+def write_preview():
+    """Animated HTML preview: walk / attack / die using only rotation and stretch."""
+    import base64
+    titles = ["A. Classic inmate", "B. Striped convict", "C. Meat shield", "D. Fresh arrest"]
+    cards = []
+    for name, title in zip(OPTIONS, titles):
+        b64 = base64.b64encode((OUT / f"dissident-{name}.png").read_bytes()).decode()
+        cards.append(f'<figure><canvas data-src="data:image/png;base64,{b64}" width="300" height="270">'
+                     f'</canvas><figcaption>{title}</figcaption></figure>')
+    html = (OUT / "preview.template.html").read_text()
+    html = html.replace("{{W}}", str(W)).replace("{{H}}", str(H)).replace("{{CARDS}}", "\n".join(cards))
+    (OUT / "preview.html").write_text(html)
 
 
 if __name__ == "__main__":
