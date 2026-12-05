@@ -46,7 +46,7 @@ Kan'adians spawn along the north edge (y ≈ 1–4) and march south to the wall.
 | `day`, `dayT`, `DAY_LENGTH` | Day clock. A wave arrives at `WAVE_AT` s (45 s on day 1). |
 | `res` | `{ funds, steel, chem, milk }` (floats; floor for display). |
 | `buildings[]` | `{ id, type, level, x, y }`. `BUILDINGS[type]` has the name, desc and jobs. `jobsOf(b)` gives the worker slots. |
-| `prisoners[]` | `{ id, first, last, crime, x, y, face, hp, train(0–3), xp, job(building id or null), status, weapon, fortified, frontT, bought, deadAt }` |
+| `prisoners[]` | `{ id, first, last, crime, x, y, face, hp, train(0–3), xp, skin, processed, job(building id or null), status, weapon, fortified, frontT, bought, deadAt }`. See "Inmate looks" below. |
 | `prisoners[].status` | `camp`, `north` (sent to fight) or `dead` (kept for the memorial; `bought` = seconds bought). |
 | `enemies[]` | `{ id, type, x, y, face, hp, maxHp, deadAt }`. `hp <= 0` = dying (kept 2 s for the death animation). `ENEMIES[type].size` = sprite scale. |
 | `fx[]` | Short-lived effects: `{k:'boom', x, y, r}` or a shot `{k: weaponKey, x0, y0, x, y}`. `t` = seconds left. |
@@ -59,6 +59,22 @@ Kan'adians spawn along the north edge (y ≈ 1–4) and march south to the wall.
 | `log[]` | `{ day, msg, kind }`, where kind is one of `info`, `good`, `bad`, `warn` or `garry`. |
 | `players{}` | `{ name, color, cx, cy }`, with each player's cursor in tile coordinates. |
 | `nukeFlash` | > 0 while a nuke flash should be shown. |
+
+### Inmate looks (which sprite to draw)
+
+- `lookOf(p)` returns the outfit:
+
+  | Look | When |
+  |---|---|
+  | `fresh` | Street clothes and protest sign: just arrived, not yet given a job. |
+  | `classic` | Orange jumpsuit: working in the camp. |
+  | `striped` | Striped convict: fully trained (`train === 3`), or convicted of a crime in `STRIPED_CRIMES`. |
+  | `meatshield` | Helmet and shield: sent north, or died up there. |
+
+- `p.skin` is an index into `SKINS` (`light`, `classic`, `tan`, `brown`, `dark`). These match the
+  `dissident-a-variant-*` / `dissident-a-classic-inmate` art. It is stored per inmate, so every
+  player sees the same person. Outfits without tone variants yet can ignore it.
+- Dead inmates keep their last look. Draw them rotated flat and fading, using `deadAt`.
 
 Animation rule (design doc): humans and Kan'adians animate **only by rotating and stretching**.
 Positions update at 10 Hz, so interpolate between snapshots.

@@ -76,6 +76,25 @@ export const ENEMIES = {
   boss: { name: 'Le Grand Hoser', hp: 900, dmg: 30, cd: 2, speed: 0.9, size: 2.4 },
 };
 
+// ---- looks (sprites live in art/sprites/; see docs/SIM_API.md)
+// Skin tones match the art's orange-jumpsuit variants.
+export const SKINS = ['light', 'classic', 'tan', 'brown', 'dark'];
+// Crimes serious enough to earn the striped convict uniform.
+export const STRIPED_CRIMES = [
+  "Asked why we are fighting the Kan'adians",
+  'Missed the morning prayer to Garry Newitch',
+];
+
+// Which outfit sprite to draw for an inmate:
+// 'fresh' (street clothes + sign), 'classic' (orange), 'meatshield' (sent north), 'striped'.
+export function lookOf(p) {
+  const fought = p.status === 'north' || (p.status === 'dead' && p.frontT > 0);
+  if (fought) return 'meatshield';
+  if (!p.processed) return 'fresh';
+  if (p.train >= 3 || STRIPED_CRIMES.includes(p.crime)) return 'striped';
+  return 'classic';
+}
+
 const PRISONER_SPEED = 3;
 const BASE_HP = 20;
 
@@ -199,6 +218,8 @@ function addPrisoner(state, pools, rng, quiet) {
     x: rand(44, 56, rng), y: MAP_H - 1, face: 1,
     tx: 0, ty: 0, wanderT: 0,
     hp: BASE_HP, train: 0, xp: 0,
+    skin: Math.floor(rng() * SKINS.length), // index into SKINS
+    processed: false, // becomes true at their first job (or when sent north)
     job: null, // building id or null
     status: 'camp', // camp | north | dead
     weapon: null, ammo: 0, reload: 0, cd: 0,
@@ -224,6 +245,7 @@ export function removePlayer(state, pid) {
 // ---------------------------------------------------------------- commands
 
 function sendNorth(state, p) {
+  p.processed = true;
   p.status = 'north'; p.job = null; p.frontT = 0;
   if (!p.weapon) {
     for (const w of WEAPON_ORDER) if (state.armory[w] > 0) { state.armory[w]--; p.weapon = w; break; }
@@ -497,6 +519,7 @@ export function step(state, pools, rng = Math.random) {
     if (p.status !== 'camp' || p.job == null) continue;
     const b = buildingById(state, p.job);
     if (!b) { p.job = null; continue; }
+    p.processed = true;
     counts.set(b.id, (counts.get(b.id) || 0) + 1);
     const def = BUILDINGS[b.type];
     if (def.prod) for (const k in def.prod) {

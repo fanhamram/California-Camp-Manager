@@ -59,3 +59,18 @@ test('a full unattended game ends with the wall falling and stays serializable',
   assert.doesNotThrow(() => JSON.parse(JSON.stringify(s)));
   assert.ok(!JSON.stringify(s).match(/moose|meese|\belk\b/i), 'never mention moose');
 });
+
+test('inmate looks follow their state', () => {
+  const s = fresh();
+  const p = s.prisoners[0];
+  p.crime = 'Jaywalked';
+  assert.ok(p.skin >= 0 && p.skin < S.SKINS.length);
+  assert.equal(S.lookOf(p), 'fresh');
+  run(s, 2); // auto-assigned to the Tax Office
+  const worker = s.prisoners.find(q => q.job != null && q.crime === 'Jaywalked') || s.prisoners.find(q => q.job != null && !S.STRIPED_CRIMES.includes(q.crime));
+  assert.equal(S.lookOf(worker), 'classic');
+  worker.train = 3;
+  assert.equal(S.lookOf(worker), 'striped');
+  S.applyCommand(s, 'p1', { type: 'sendNorth', ids: [worker.id] }, pools);
+  assert.equal(S.lookOf(worker), 'meatshield');
+});

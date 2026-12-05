@@ -253,3 +253,4 @@ every 5 waves. Never call them moose.
   assistant is building the renderer). Includes the WorldBox-style map, Kan'adians from the north,
   training, sending inmates north, edicts and approval, and headless tests (`npm test`).
 - **2026-12-05:** Noted: add a mahjong minigame (details open).
+- **2026-12-05:** Inmate sprite mapping approved by the creator: fresh arrest = new and unassigned, orange = working, meat shield = sent north, striped = fully trained or a "serious" crime. Each inmate has a stored skin tone (`lookOf`, `SKINS` in `public/sim.js`).
