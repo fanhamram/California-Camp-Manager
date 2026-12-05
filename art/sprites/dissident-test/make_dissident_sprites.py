@@ -1,4 +1,4 @@
-"""Generate the test dissident sprites, version 2 (20 wide x 36 tall, pixel art).
+"""Generate the test dissident sprites, version 3 (20 wide x 28 tall, pixel art, stubby legs).
 
 Run:  python3 art/sprites/dissident-test/make_dissident_sprites.py
 Writes one native-size PNG per option, skin variants, and an 8x preview sheet.
@@ -48,20 +48,12 @@ BODY = [
     "....SsoPOoOOoqs2....",  # 19
     "....s2ANNNNnnQ2.....",  # 20 fingertips
     "......ANNQQNnQ......",  # 21 crotch
-    "......ANnQNNnQ......",  # 22
-    "......ANnQNNnQ......",  # 23
-    "......ANnQNnnQ......",  # 24
-    "......AANQNNnQ......",  # 25 knee
-    "......ANnQNnnQ......",  # 26
-    "......ANnQNnnQ......",  # 27
-    "......ANnQNNnQ......",  # 28
-    "......ANnQNnnQ......",  # 29
-    "......AAnQANnQ......",  # 30 hem
-    "......nQQQnQQQ......",  # 31
-    "......dDDxdDDx......",  # 32 shoes
-    ".....dDDDxdDDDx.....",  # 33
-    ".....xxxxxxxxxx.....",  # 34 soles
-    "....................",  # 35
+    "......AAnQANnQ......",  # 22 hem (super stubby legs: 3 rows)
+    "......nQQQnQQQ......",  # 23 cuffs
+    "......dDDxdDDx......",  # 24 shoes
+    ".....dDDDxdDDDx.....",  # 25
+    ".....xxxxxxxxxx.....",  # 26 soles
+    "....................",  # 27
 ]
 W, H = len(BODY[0]), len(BODY)
 assert all(len(r) == W for r in BODY)
@@ -158,15 +150,15 @@ def option_a():
     s.stamp(11, 11, ["Ww",            # inmate ID tag
                      "ey"])
     s.px(13, 3, "B")                  # sweat drop
-    s.stamp(6, 31, ["PPoq", ])        # rolled cuffs, lit edge
-    s.stamp(10, 31, ["Ooqq"])
+    s.stamp(6, 23, ["PPoq", ])        # rolled cuffs, lit edge
+    s.stamp(10, 23, ["Ooqq"])
     return s
 
 
 def option_b():
     """B. Old-timey striped convict: pillbox cap, smirk, ball and chain."""
     s = Sprite({**STRIPE_WHITE, **pants_like(STRIPE_WHITE)})
-    for y in range(9, 32):            # horizontal stripes on every other row
+    for y in range(9, 24):            # horizontal stripes on every other row
         if y % 2:
             s.recolor({"P": "Z", "O": "Z", "o": "z", "A": "Z", "N": "Z", "n": "z"}, rows=[y])
     s.stamp(7, 0, [".LWWw.",          # striped cap
@@ -174,7 +166,7 @@ def option_b():
                    "LWWWwy"])
     s.stamp(7, 5, [".u..u"])          # heavier stubble
     s.stamp(8, 6, ["uumm"])           # smirk pulled to one side
-    s.stamp(14, 31, ["...gy.",        # ball and chain
+    s.stamp(14, 23, ["...gy.",        # ball and chain
                      "LggLgy",
                      "..ggyy",
                      "...yy."])
@@ -225,8 +217,8 @@ def option_d():
     s.stamp(8, 15, ["qqqq",           # kangaroo pocket
                     "oooq",
                     "oooq"])
-    s.recolor({"d": "L", "D": "W", "x": "G"}, rows=range(32, 34))   # white sneakers
-    s.recolor({"x": "g"}, rows=[34])
+    s.recolor({"d": "L", "D": "W", "x": "G"}, rows=range(24, 26))   # white sneakers
+    s.recolor({"x": "g"}, rows=[26])
     for y in range(7, 23):            # sign stick
         s.px(16, y, "Y")
     s.stamp(14, 18, ["SsS", "s2s"])   # right hand gripping the stick
