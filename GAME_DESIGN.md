@@ -69,9 +69,8 @@ red scar lines. The red eye can pulse (a scale change, which fits the rotation/s
 
 ### Open questions [OPEN]
 
-- The original doc lists Garry under **Tier 3 weapons**. Is he also something you can
-  deploy, for example a once-per-game "summon the King-Emperor" at max approval, or is he
-  only the boss?
+- ~~Can Garry be deployed as a weapon?~~ **Answered [CONFIRMED]: No. Garry is only your
+  boss.** He is not a weapon or a unit you control.
 - Is Garry an on-screen character during play (in his palace, giving speeches), or does he
   appear only through messages and edicts?
 - Is approval shared by the whole camp in multiplayer, or tracked per player (so players
@@ -98,8 +97,18 @@ red scar lines. The red eye can pulse (a scale change, which fits the rotation/s
 | 1 | **Pipe Bomb** | Thrown, area damage. [PROPOSED] Single use. |
 | 1 | **Blick** | A blick is a gun or pistol (slang). [PROPOSED] An unregistered street handgun: cheap, short range, unreliable. |
 | 2 | **California Compliant Firearm** | [PROPOSED] Stronger but held back by its compliance features: 10-round fixed magazine, long "bullet button" reload, and a "waiting period" before Tier 2 unlocks. |
-| 3 | **Nuclear Bomb** | [PROPOSED] Wipes the screen of Kan'adians **and** your own dissidents at the front. |
-| 3 | **Garry Newitch** | Listed under Tier 3 in the original doc. See section 2 open questions. |
+| 3 | **Laser Cannon** | [PROPOSED] Long-range beam that pierces a line of Kan'adians. |
+| 3 | **Fortnite Golden Scar** | See the IP note below. |
+| 3 | **Flame Flame Fruit** | See the IP note below. [PROPOSED] Eaten, not wielded: the prisoner throws fire. |
+| 4 | **Nuclear Bomb** | [PROPOSED] Wipes the screen of Kan'adians **and** your own dissidents at the front. |
+
+> **IP note [OPEN]:** "Fortnite Golden Scar" and "Flame Flame Fruit" name items from real
+> franchises (Fortnite, One Piece). Using real game/brand names could cause takedown problems
+> if the game is published. Suggestion: parody names that keep the joke, e.g. "Battle Royale
+> Golden Rifle (Legendary)" and "Fire-Fire Mystery Fruit". The creator should decide.
+
+> The original Google Doc listed Garry Newitch under Tier 3. [CONFIRMED] He is **not** a
+> weapon; he is only your boss (see section 2).
 
 **The joke** [PROPOSED]: the camp gets real guns from the black market (Tier 1 Blick) before
 the state lets it have legal ones (Tier 2), and the legal ones are deliberately worse in
@@ -120,6 +129,27 @@ Cube Milk Factory.**
 | Chemical Plant | Chemicals | Pipe bombs, firearms, nukes |
 | Cube Milk Factory | Cube Milk | Fortifies one dissident (+HP = more precious seconds) |
 | Re-Education Center | Dissidents | Your meat shields |
+
+## 5b. Prisoner Management [CONFIRMED unless noted]
+
+- You **start with about 5 prisoners** (dissidents).
+- **Every prisoner gets a randomly generated name.**
+- The camp grows a lot: **by the end of a game you will have hundreds of prisoners.**
+
+Implications [PROPOSED]:
+
+- **Name pools:** `data/prisoner-names.json`: 500 invented first and last names, plus real unusual Southern names from published records (e.g. Hardtimes, Fortynine, Pentecost, Mahala) and real apostrophe surnames O'Quin and D'Aquin, plus 100 first and 100 last names in an original "weird sci-fi extra" style (e.g. Blorp Gristoon, Gurdo Pustulo, Zug Kronkadonk; none taken from Star Wars). Names may contain apostrophes and spaces.
+- **Crimes:** `data/prisoner-crimes.json`. `fromDesignDoc` holds the creator's 14 crimes
+  [CONFIRMED]; `generated` holds 100 more in the same style [PROPOSED].
+- **Name generator:** first name + last name + a satirical "crime" (e.g. "Dale Pruitt:
+  Unpermitted Gas Stove", "Maria Okafor: Plastic Straw Smuggler", "Kevin Hsu: Watered
+  Lawn on a Tuesday"). Large pools so names rarely repeat across hundreds of prisoners.
+- **Roster UI that scales:** a searchable, sortable prisoner list (name, crime, weapon, HP,
+  precious seconds bought, status alive/at front/fallen) instead of one card per prisoner.
+- **Memorial wall:** fallen prisoners are listed by name with their seconds bought, since
+  hundreds will die. The top "most seconds bought" prisoner is honored at game end.
+- **Performance:** the simulation and rendering must handle several hundred prisoners at
+  once (simple sprites, no per-prisoner DOM elements on the battlefield).
 
 - Buildings can be upgraded (levels 1–3).
 - Kan'adian kills pay a bounty, and clearing a wave pays a bonus.
@@ -172,6 +202,17 @@ every 5 waves. Never call them moose.
   [PROPOSED]/[OPEN] to [CONFIRMED] only if the creator approved it.
 - Record big decisions in the changelog below.
 
+### Branch workflow
+
+- **`main`** is the shared, official version of the project.
+- Each assistant works on its own branch (for example `claude/...`).
+- **Before starting work:** fetch, then merge the latest `origin/main` into your branch.
+- **When a piece of work is done:** open a pull request into `main`, so the humans can take a
+  quick look before it is merged.
+- Don't push to `main` directly unless your user says to.
+- To avoid merge conflicts, split work by area (e.g. one assistant on game logic, another on
+  art and UI) and avoid editing the same lines of the same file at the same time.
+
 ## Changelog
 
 - **2026-12-05:** Doc created from the original Google Doc plus creator clarifications:
@@ -179,3 +220,13 @@ every 5 waves. Never call them moose.
   your boss, and angering him empowers the Kan'adians.
 - **2026-12-05:** Added Good and Evil Garry reference art (`art/reference/`) and a description
   of his look.
+- **2026-12-05:** Garry is only your boss, not a weapon. Prisoners: start with ~5, each with a
+  random name, hundreds by game end.
+- **2026-12-05:** Synced with the updated Google Doc: weapons now have 4 tiers (Laser Cannon,
+  Fortnite Golden Scar, Flame Flame Fruit at Tier 3; Nuclear Bomb at Tier 4), plus the creator's
+  crime list. Added 100 generated crimes.
+- **2026-12-05:** Created the shared `main` branch and added a branch workflow (section 10):
+  work on your own branch, merge `main` in before starting, and send work to `main` by pull
+  request.
+- **2026-12-05:** Added 100 first and 100 last names in an original "weird sci-fi extra"
+  style to `data/prisoner-names.json` (after merging all branches: 841 first, 748 last). Name pools remain [PROPOSED].
