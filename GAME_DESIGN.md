@@ -97,7 +97,15 @@ red scar lines. The red eye can pulse (a scale change, which fits the rotation/s
 | 1 | **Pipe Bomb** | Thrown, area damage. [PROPOSED] Single use. |
 | 1 | **Blick** | A blick is a gun or pistol (slang). [PROPOSED] An unregistered street handgun: cheap, short range, unreliable. |
 | 2 | **California Compliant Firearm** | [PROPOSED] Stronger but held back by its compliance features: 10-round fixed magazine, long "bullet button" reload, and a "waiting period" before Tier 2 unlocks. |
-| 3 | **Nuclear Bomb** | [PROPOSED] Wipes the screen of Kan'adians **and** your own dissidents at the front. |
+| 3 | **Laser Cannon** | [PROPOSED] Long-range beam that pierces a line of Kan'adians. |
+| 3 | **Fortnite Golden Scar** | See the IP note below. |
+| 3 | **Flame Flame Fruit** | See the IP note below. [PROPOSED] Eaten, not wielded: the prisoner throws fire. |
+| 4 | **Nuclear Bomb** | [PROPOSED] Wipes the screen of Kan'adians **and** your own dissidents at the front. |
+
+> **IP note [OPEN]:** "Fortnite Golden Scar" and "Flame Flame Fruit" name items from real
+> franchises (Fortnite, One Piece). Using real game/brand names could cause takedown problems
+> if the game is published. Suggestion: parody names that keep the joke, e.g. "Battle Royale
+> Golden Rifle (Legendary)" and "Fire-Fire Mystery Fruit". The creator should decide.
 
 > The original Google Doc listed Garry Newitch under Tier 3. [CONFIRMED] He is **not** a
 > weapon; he is only your boss (see section 2).
@@ -131,6 +139,8 @@ Cube Milk Factory.**
 Implications [PROPOSED]:
 
 - **Name pools:** `data/prisoner-names.json` (500 first + 500 last names = 250,000 combos).
+- **Crimes:** `data/prisoner-crimes.json`. `fromDesignDoc` holds the creator's 14 crimes
+  [CONFIRMED]; `generated` holds 100 more in the same style [PROPOSED].
 - **Name generator:** first name + last name + a satirical "crime" (e.g. "Dale Pruitt:
   Unpermitted Gas Stove", "Maria Okafor: Plastic Straw Smuggler", "Kevin Hsu: Watered
   Lawn on a Tuesday"). Large pools so names rarely repeat across hundreds of prisoners.
@@ -201,3 +211,6 @@ every 5 waves. Never call them moose.
   of his look.
 - **2026-12-05:** Garry is only your boss, not a weapon. Prisoners: start with ~5, each with a
   random name, hundreds by game end.
+- **2026-12-05:** Synced with the updated Google Doc: weapons now have 4 tiers (Laser Cannon,
+  Fortnite Golden Scar, Flame Flame Fruit at Tier 3; Nuclear Bomb at Tier 4), plus the creator's
+  crime list. Added 100 generated crimes.
