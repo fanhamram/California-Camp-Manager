@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Dissident sprite test</title>
+<style>
+body{margin:0;padding:24px;background:#2b2622;color:#eee;font:15px/1.4 system-ui,sans-serif}
+h1{font-size:20px;margin:0 0 4px} p{margin:0 0 16px;color:#bbb}
+.row{display:flex;flex-wrap:wrap;gap:16px}
+figure{margin:0;background:#5c5246;border-radius:6px;padding:8px}
+canvas{display:block;image-rendering:pixelated}
+figcaption{text-align:center;padding-top:6px}
+button{font:inherit;padding:6px 12px;margin:0 6px 16px 0;cursor:pointer}
+</style></head><body>
+<h1>Dissident test sprites ({{W}}&times;{{H}} px, shown at 6&times;)</h1>
+<p>Animations use only rotation and stretch of the one sprite, as the design doc requires.</p>
+<div><button data-m="walk">Walk</button><button data-m="attack">Attack</button><button data-m="die">Die</button></div>
+<div class="row">{{CARDS}}</div>
+<script>
+const SW = {{W}}, SH = {{H}}, Z = 6;
+let mode = 'walk', t0 = performance.now();
+document.querySelectorAll('button').forEach(b => b.onclick = () => { mode = b.dataset.m; t0 = performance.now(); });
+const items = [...document.querySelectorAll('canvas')].map(c => {
+  const i = new Image(); i.src = c.dataset.src; return { c, ctx: c.getContext('2d'), i };
+});
+function frame(now) {
+  const t = (now - t0) / 1000;
+  for (const { c, ctx, i } of items) {
+    ctx.clearRect(0, 0, c.width, c.height); ctx.imageSmoothingEnabled = false;
+    let sx = 1, sy = 1, rot = 0, alpha = 1;
+    if (mode === 'walk') { const s = Math.sin(t * 10); sy = 1 + 0.06 * s; sx = 1 - 0.04 * s; rot = 0.04 * Math.sin(t * 5); }
+    else if (mode === 'attack') { const p = (t % 1.2) / 1.2; rot = p < 0.15 ? p / 0.15 * 0.35 : p < 0.4 ? 0.35 * (1 - (p - 0.15) / 0.25) : 0; }
+    else { const p = Math.min(t / 0.8, 1); rot = -Math.PI / 2 * p * p; alpha = t < 1.4 ? 1 : Math.max(0, 1 - (t - 1.4) / 0.8); if (t > 3) t0 = now; }
+    ctx.save(); ctx.globalAlpha = alpha;
+    ctx.translate(mode === 'die' ? c.width - 50 : c.width / 2, c.height - 20);  // pivot: between the feet
+    ctx.rotate(rot); ctx.scale(sx * Z, sy * Z);
+    ctx.drawImage(i, -SW / 2, -SH); ctx.restore();
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>
