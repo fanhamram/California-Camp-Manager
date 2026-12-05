@@ -88,6 +88,11 @@ red scar lines. The red eye can pulse (a scale change, which fits the rotation/s
 - **Camp look** [PROPOSED, taken from the Evil Garry backdrop]: wooden barracks, watchtowers
   with floodlights, barbed-wire fences, muddy ground, grey storm sky. The camp could get
   darker and stormier as Garry's approval drops.
+- **Test dissident sprites** [PROPOSED]: four 20×28 px options in `art/sprites/dissident-test/`,
+  with super stubby legs (3 px), 3–4 shades per material and a soft coloured outline
+  (classic orange jumpsuit, striped convict, meat shield with pot helmet and trash-lid shield,
+  fresh arrest with protest sign). Open `preview.html` there to see them walk, attack and die.
+  None is chosen yet.
 
 ## 4. Weapons [CONFIRMED list, PROPOSED stats]
 
@@ -153,6 +158,25 @@ Implications [PROPOSED]:
 
 - Buildings can be upgraded (levels 1–3).
 - Kan'adian kills pay a bounty, and clearing a wave pays a bonus.
+
+## 5c. Map and Camera [CONFIRMED]
+
+- The camp management camera looks like **WorldBox**: a top-down god's-eye view of a pixel
+  world you can pan and zoom.
+- **The Kan'adians come from the top (north) of the map.**
+- You **train your inmates and send them up north** to meet them.
+
+Prototype layout [PROPOSED, implemented in `public/sim.js`]: a 100×100 tile map with the camp
+in the south behind an east–west wall with a gate. Kan'adians spawn along the north edge.
+Inmates sent north hold a rally line just beyond the wall. Training happens at a Training
+Yard (3 levels: +10 HP and +30% damage each). See `docs/SIM_API.md`.
+
+## 5d. Minigames
+
+- **Mahjong minigame** [CONFIRMED: to be added; details OPEN]. The creator wants a mahjong
+  minigame in the game. Still to decide: where it lives (e.g. a camp rec room, or a game against
+  Garry), whether it gives rewards (funds, approval, cube milk), and whether it's playable in
+  multiplayer.
 
 ## 6. Core Loop [PROPOSED]
 
@@ -230,3 +254,14 @@ every 5 waves. Never call them moose.
   request.
 - **2026-12-05:** Added 100 first and 100 last names in an original "weird sci-fi extra"
   style to `data/prisoner-names.json` (after merging all branches: 841 first, 748 last). Name pools remain [PROPOSED].
+- **2026-12-05:** Camp management prototype logic (`public/sim.js`, no graphics; the other
+  assistant is building the renderer). Includes the WorldBox-style map, Kan'adians from the north,
+  training, sending inmates north, edicts and approval, and headless tests (`npm test`).
+- **2026-12-05:** Noted: add a mahjong minigame (details open).
+- **2026-12-05:** Inmate sprite mapping approved by the creator: fresh arrest = new and unassigned, orange = working, meat shield = sent north, striped = fully trained or a "serious" crime. Each inmate has a stored skin tone (`lookOf`, `SKINS` in `public/sim.js`).
+- **2026-12-05:** Added four test dissident sprite options (30×50 px pixel art, with skin/hair
+  palette swaps) in `art/sprites/dissident-test/`. [PROPOSED], awaiting the creator's pick.
+- **2026-12-05:** Redrew the test dissident sprites at 20×36 px (down from 30×50) with more
+  realistic proportions and shading, at the user's request. Still [PROPOSED].
+- **2026-12-05:** Gave the test dissidents super stubby legs (3 px). Sprites are now 20×28 px.
+  Still [PROPOSED].
