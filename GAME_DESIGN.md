@@ -130,6 +130,7 @@ Cube Milk Factory.**
 
 Implications [PROPOSED]:
 
+- **Name pools:** `data/prisoner-names.json` (500 first + 500 last names = 250,000 combos).
 - **Name generator:** first name + last name + a satirical "crime" (e.g. "Dale Pruitt:
   Unpermitted Gas Stove", "Maria Okafor: Plastic Straw Smuggler", "Kevin Hsu: Watered
   Lawn on a Tuesday"). Large pools so names rarely repeat across hundreds of prisoners.
