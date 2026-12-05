@@ -138,7 +138,7 @@ Cube Milk Factory.**
 
 Implications [PROPOSED]:
 
-- **Name pools:** `data/prisoner-names.json` (500 first + 500 last names = 250,000 combos).
+- **Name pools:** `data/prisoner-names.json`: 500 invented first and last names, plus real unusual Southern names from published records (e.g. Hardtimes, Fortynine, Pentecost, Mahala) and real apostrophe surnames O'Quin and D'Aquin. Names may contain apostrophes and spaces.
 - **Crimes:** `data/prisoner-crimes.json`. `fromDesignDoc` holds the creator's 14 crimes
   [CONFIRMED]; `generated` holds 100 more in the same style [PROPOSED].
 - **Name generator:** first name + last name + a satirical "crime" (e.g. "Dale Pruitt:
