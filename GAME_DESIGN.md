@@ -166,6 +166,13 @@ in the south behind an east–west wall with a gate. Kan'adians spawn along the 
 Inmates sent north hold a rally line just beyond the wall. Training happens at a Training
 Yard (3 levels: +10 HP and +30% damage each). See `docs/SIM_API.md`.
 
+## 5d. Minigames
+
+- **Mahjong minigame** [CONFIRMED: to be added; details OPEN]. The creator wants a mahjong
+  minigame in the game. Still to decide: where it lives (e.g. a camp rec room, or a game against
+  Garry), whether it gives rewards (funds, approval, cube milk), and whether it's playable in
+  multiplayer.
+
 ## 6. Core Loop [PROPOSED]
 
 1. **Build phase** (timer): place and upgrade buildings, craft weapons, obey Garry's edicts.
@@ -245,3 +252,4 @@ every 5 waves. Never call them moose.
 - **2026-12-05:** Camp management prototype logic (`public/sim.js`, no graphics; the other
   assistant is building the renderer). Includes the WorldBox-style map, Kan'adians from the north,
   training, sending inmates north, edicts and approval, and headless tests (`npm test`).
+- **2026-12-05:** Noted: add a mahjong minigame (details open).
