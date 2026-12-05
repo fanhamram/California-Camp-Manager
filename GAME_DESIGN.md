@@ -138,7 +138,7 @@ Cube Milk Factory.**
 
 Implications [PROPOSED]:
 
-- **Name pools:** `data/prisoner-names.json`: 500 invented first and last names, plus real unusual Southern names from published records (e.g. Hardtimes, Fortynine, Pentecost, Mahala) and real apostrophe surnames O'Quin and D'Aquin. Names may contain apostrophes and spaces.
+- **Name pools:** `data/prisoner-names.json`: 500 invented first and last names, plus real unusual Southern names from published records (e.g. Hardtimes, Fortynine, Pentecost, Mahala) and real apostrophe surnames O'Quin and D'Aquin, plus 100 first and 100 last names in an original "weird sci-fi extra" style (e.g. Blorp Gristoon, Gurdo Pustulo, Zug Kronkadonk; none taken from Star Wars). Names may contain apostrophes and spaces.
 - **Crimes:** `data/prisoner-crimes.json`. `fromDesignDoc` holds the creator's 14 crimes
   [CONFIRMED]; `generated` holds 100 more in the same style [PROPOSED].
 - **Name generator:** first name + last name + a satirical "crime" (e.g. "Dale Pruitt:
@@ -228,3 +228,5 @@ every 5 waves. Never call them moose.
 - **2026-12-05:** Created the shared `main` branch and added a branch workflow (section 10):
   work on your own branch, merge `main` in before starting, and send work to `main` by pull
   request.
+- **2026-12-05:** Added 100 first and 100 last names in an original "weird sci-fi extra"
+  style to `data/prisoner-names.json` (after merging all branches: 841 first, 748 last). Name pools remain [PROPOSED].
