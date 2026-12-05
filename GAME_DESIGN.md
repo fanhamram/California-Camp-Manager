@@ -172,6 +172,17 @@ every 5 waves. Never call them moose.
   [PROPOSED]/[OPEN] to [CONFIRMED] only if the creator approved it.
 - Record big decisions in the changelog below.
 
+### Branch workflow
+
+- **`main`** is the shared, official version of the project.
+- Each assistant works on its own branch (for example `claude/...`).
+- **Before starting work:** fetch, then merge the latest `origin/main` into your branch.
+- **When a piece of work is done:** open a pull request into `main`, so the humans can take a
+  quick look before it is merged.
+- Don't push to `main` directly unless your user says to.
+- To avoid merge conflicts, split work by area (e.g. one assistant on game logic, another on
+  art and UI) and avoid editing the same lines of the same file at the same time.
+
 ## Changelog
 
 - **2026-12-05:** Doc created from the original Google Doc plus creator clarifications:
@@ -179,3 +190,6 @@ every 5 waves. Never call them moose.
   your boss, and angering him empowers the Kan'adians.
 - **2026-12-05:** Added Good and Evil Garry reference art (`art/reference/`) and a description
   of his look.
+- **2026-12-05:** Created the shared `main` branch and added a branch workflow (section 10):
+  work on your own branch, merge `main` in before starting, and send work to `main` by pull
+  request.
